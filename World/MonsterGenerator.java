@@ -116,6 +116,8 @@ public class MonsterGenerator implements TickHandler {
 	private boolean canSpawnIn(World world) {
 		if (world.playerEntities.isEmpty())
 			return false;
+		if (!this.isDimensionAllowed(world))
+			return false;
 		if (world.provider.dimensionId != -1 && world.getWorldInfo().getTerrainType() == WorldType.FLAT)
 			return false;
 		long time = world.getTotalWorldTime();
@@ -126,17 +128,19 @@ public class MonsterGenerator implements TickHandler {
 		Collection<EntityVoidMonster> li = VoidMonster.getCurrentMonsterList(world);
 		if (li != null && !li.isEmpty())
 			return false;
-		if (ModList.MYSTCRAFT.isLoaded() && ReikaMystcraftHelper.isMystAge(world))
-			return !VoidMystPages.instance.existsInWorld(world);
-		return this.isHardcodedAllowed(world.provider.dimensionId) || this.isDimensionAllowed(world);
+		return true;
 	}
 
 	public boolean isDimensionAllowed(World world) {
 		int id = world.provider.dimensionId;
+		if (id == 0 || id == -1)
+			return true;
+		if (ModList.EXTRAUTILS.isLoaded() && world.provider.dimensionId == ExtraUtilsHandler.getInstance().darkID)
+			return true;
+		if (ModList.MYSTCRAFT.isLoaded() && ReikaMystcraftHelper.isMystAge(world))
+			return !VoidMystPages.instance.existsInWorld(world);
 		Boolean get = APIRules.get(id);
-		if (get != null)
-			return get.booleanValue();
-		return configDimensionList.contains(id) == whitelist;
+		return get == null ? configDimensionList.contains(id) == whitelist : get.booleanValue();
 	}
 
 	public void addCooldown(EntityLiving e, int delay) {
@@ -168,16 +172,6 @@ public class MonsterGenerator implements TickHandler {
 
 	public void setDimensionRuleAPI(int id, boolean allow) {
 		APIRules.put(id, allow);
-	}
-
-	private boolean isHardcodedAllowed(int id) {
-		if (id == 0)
-			return true;
-		if (id == -1)
-			return true;
-		if (ModList.EXTRAUTILS.isLoaded() && id == ExtraUtilsHandler.getInstance().darkID)
-			return true;
-		return false;
 	}
 
 	public void loadConfig(SimpleConfig config) {
