@@ -72,6 +72,7 @@ import Reika.VoidMonster.VoidMonster;
 import Reika.VoidMonster.API.PlayerLookAtVoidMonsterEvent;
 import Reika.VoidMonster.API.VoidMonsterEatLightEvent;
 import Reika.VoidMonster.API.VoidMonsterHook;
+import Reika.VoidMonster.API.VoidMonsterMob;
 import Reika.VoidMonster.Auxiliary.GhostMonsterDamage;
 import Reika.VoidMonster.Auxiliary.VoidMonsterBait;
 import Reika.VoidMonster.Auxiliary.VoidMonsterDamage;
@@ -87,7 +88,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import thaumcraft.api.IWarpingGear;
 
-public final class EntityVoidMonster extends EntityMob implements MultipointChecker<EntityLivingBase>, RadarJammer, DestroyOnUnload, IEntityAdditionalSpawnData,
+public final class EntityVoidMonster extends EntityMob implements MultipointChecker<EntityLivingBase>, VoidMonsterMob, RadarJammer, DestroyOnUnload, IEntityAdditionalSpawnData,
 TargetEntity, ClampedDamage {
 
 	private boolean isNether;
