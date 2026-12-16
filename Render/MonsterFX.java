@@ -127,10 +127,10 @@ public class MonsterFX {
 
 			osBorder = computeOSInsets();
 
-			JWindow window = new JWindow();
-			window.setFocusableWindowState(false);
-			window.setAutoRequestFocus(false);
-			window.setBackground(new Color(0, 0, 0, 0));
+			JWindow jw = new JWindow();
+			jw.setFocusableWindowState(false);
+			jw.setAutoRequestFocus(false);
+			jw.setBackground(new Color(0, 0, 0, 0));
 
 			JPanel canvas = new JPanel() {
 				@Override
@@ -157,11 +157,11 @@ public class MonsterFX {
 
 					int winX = window.window.getX();
 					int winY = window.window.getY();
-					int gLeft   = gameOuterLeft - winX;
-					int gTop    = gameOuterTop - winY;
-					int gRight  = gameOuterRight - winX;
+					int gLeft = gameOuterLeft - winX;
+					int gTop = gameOuterTop - winY;
+					int gRight = gameOuterRight - winX;
 					int gBottom = gameOuterBottom - winY;
-					int gWidth  = gRight - gLeft;
+					int gWidth = gRight - gLeft;
 					int gHeight = gBottom - gTop;
 
 					if (window.isSameAsGame) {
@@ -171,22 +171,13 @@ public class MonsterFX {
 					}
 
 					float f = MathHelper.clamp_float((monsterScreenFactor05 - 6)/3.875F, 0, 1);
-					/*
-					if (largeAuraTexture != null) {
-						int pad = (int) MAX_SPREAD;
-						Composite prev = g2.getComposite();
-						g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, f));
-						g2.drawImage(largeAuraTexture[renderFrame%largeAuraTexture.length], gLeft - pad, gTop - pad, gWidth + pad * 2, gHeight + pad * 2, null);
-						g2.setComposite(prev);
-					}
-					 */
+
 					if (window.isSameAsGame)
 						drawLeakingTendrils(g2, w, h, gLeft, gTop, gRight, gBottom, f);
 
 					g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1));
 
 					updateAndDrawClouds(g2, gLeft, gTop, gWidth, gHeight, f, window);
-					//FakeToastAlert.render(g2, w, h, f);
 
 					//cut out game window
 					if (window.isSameAsGame) {
@@ -196,9 +187,9 @@ public class MonsterFX {
 				}
 			};
 			canvas.setOpaque(false);
-			window.setContentPane(canvas);
+			jw.setContentPane(canvas);
 
-			leakingFXWindows.put(gd, new LeakingFXWindow(gd, window));
+			leakingFXWindows.put(gd, new LeakingFXWindow(gd, jw));
 		}
 		catch (Throwable t) {
 
@@ -251,9 +242,6 @@ public class MonsterFX {
 		public boolean onUpdate() {
 			if (particleAge++ >= particleMaxAge)
 				return false;
-
-			//motionX += Math.sin(particleAge * waverSpeed + phaseOffset) * 0.25;
-			//motionY += Math.cos(particleAge * waverSpeed + phaseOffset) * 0.25;
 
 			posX += motionX;
 			posY += motionY;
@@ -482,8 +470,6 @@ public class MonsterFX {
 				monsterScreenFactor = Math.min(monsterScreenFactor + 0.05F, 1);
 				monsterDist = ev.getDistance(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ);
 				monsterScreenFactor05 = (float)Math.min(Math.max(0, (80D - monsterDist) / 64D * 10D), Math.min(monsterScreenFactor05 + 0.05F, 10));
-				//if (monsterScreenFactor05 >= 4)
-				//	FakeToastAlert.trigger(10000);
 				VoidClient.getShader().setField("distance", monsterDist);
 			}
 		}
@@ -550,29 +536,29 @@ public class MonsterFX {
 				gameOuterRight  = clientX + clientW + osBorder.left + osBorder.right - 7;
 				gameOuterBottom = clientY + clientH + osBorder.top + osBorder.bottom - 7;
 
-				GraphicsDevice activeDevice = null;
-				Rectangle monitorBounds = null;
+				GraphicsDevice mainScreen = null;
+				Rectangle scrSize = null;
 				for (GraphicsDevice gd : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
 					Rectangle b = gd.getDefaultConfiguration().getBounds();
 					if (b.contains(centerX, centerY)) {
-						activeDevice = gd;
-						monitorBounds = b;
+						mainScreen = gd;
+						scrSize = b;
 						break;
 					}
 				}
 
-				final boolean monitorChanged = activeDevice != currentMonitor;
+				boolean monitorChanged = mainScreen != currentMonitor;
 				if (monitorChanged)
-					currentMonitor = activeDevice;
+					currentMonitor = mainScreen;
 
-				if (monitorBounds != null) {
+				if (scrSize != null) {
 					GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-					Rectangle maxBounds = ge.getMaximumWindowBounds().intersection(monitorBounds);
+					Rectangle bounds = ge.getMaximumWindowBounds().intersection(scrSize);
 
 					boolean isActive = Display.isActive();
-					final boolean justFocused = isActive && !wasActive;
+					boolean justFocused = isActive && !wasActive;
 					wasActive = isActive;
-					final boolean shouldShow = m05 >= 4 && isActive;
+					boolean shouldShow = m05 >= 4 && isActive;
 
 					if (!shouldShow)
 						clouds.clear();
@@ -581,32 +567,32 @@ public class MonsterFX {
 
 					int tol = 32; // accounts for window frame/DPI rounding
 					boolean fillsHostMonitor = Display.isFullscreen()
-							|| (Math.abs(clientX - monitorBounds.x) <= tol && Math.abs(clientY - monitorBounds.y) <= tol
-							&& Math.abs(clientW - monitorBounds.width) <= tol && Math.abs(clientH - monitorBounds.height) <= tol)
-							|| (!maxBounds.isEmpty() && Math.abs(clientX - maxBounds.x) <= tol && Math.abs(clientY - maxBounds.y) <= tol
-							&& Math.abs(clientW - maxBounds.width) <= tol && Math.abs(clientH - maxBounds.height) <= tol);
+							|| (Math.abs(clientX - scrSize.x) <= tol && Math.abs(clientY - scrSize.y) <= tol
+							&& Math.abs(clientW - scrSize.width) <= tol && Math.abs(clientH - scrSize.height) <= tol)
+							|| (!bounds.isEmpty() && Math.abs(clientX - bounds.x) <= tol && Math.abs(clientY - bounds.y) <= tol
+							&& Math.abs(clientW - bounds.width) <= tol && Math.abs(clientH - bounds.height) <= tol);
 
 					for (GraphicsDevice gd : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
 						Rectangle s = gd.getDefaultConfiguration().getBounds();
-						boolean isMain = (gd == activeDevice);
+						boolean isMain = (gd == mainScreen);
 
 						ForgeDirection edge = null;
 						if (!isMain && shouldShow && fillsHostMonitor) {
 							int edgeTol = 8;
-							if (Math.abs((monitorBounds.x + monitorBounds.width) - s.x) <= edgeTol && Math.min(monitorBounds.y + monitorBounds.height, s.y + s.height) > Math.max(monitorBounds.y, s.y))
+							if (Math.abs((scrSize.x + scrSize.width) - s.x) <= edgeTol && Math.min(scrSize.y + scrSize.height, s.y + s.height) > Math.max(scrSize.y, s.y))
 								edge = ForgeDirection.WEST;
-							else if (Math.abs((s.x + s.width) - monitorBounds.x) <= edgeTol && Math.min(monitorBounds.y + monitorBounds.height, s.y + s.height) > Math.max(monitorBounds.y, s.y))
+							else if (Math.abs((s.x + s.width) - scrSize.x) <= edgeTol && Math.min(scrSize.y + scrSize.height, s.y + s.height) > Math.max(scrSize.y, s.y))
 								edge = ForgeDirection.EAST;
-							else if (Math.abs((monitorBounds.y + monitorBounds.height) - s.y) <= edgeTol && Math.min(monitorBounds.x + monitorBounds.width, s.x + s.width) > Math.max(monitorBounds.x, s.x))
+							else if (Math.abs((scrSize.y + scrSize.height) - s.y) <= edgeTol && Math.min(scrSize.x + scrSize.width, s.x + s.width) > Math.max(scrSize.x, s.x))
 								edge = ForgeDirection.UP;
-							else if (Math.abs((s.y + s.height) - monitorBounds.y) <= edgeTol && Math.min(monitorBounds.x + monitorBounds.width, s.x + s.width) > Math.max(monitorBounds.x, s.x))
+							else if (Math.abs((s.y + s.height) - scrSize.y) <= edgeTol && Math.min(scrSize.x + scrSize.width, s.x + s.width) > Math.max(scrSize.x, s.x))
 								edge = ForgeDirection.DOWN;
 						}
 
-						boolean activeForThisMonitor = shouldShow && (isMain ? !fillsHostMonitor : (edge != null));
+						boolean activeHere = shouldShow && (isMain ? !fillsHostMonitor : (edge != null));
 
 						LeakingFXWindow fx = leakingFXWindows.get(gd);
-						if (activeForThisMonitor && fx == null) {
+						if (activeHere && fx == null) {
 							createLeakFXWindow(gd);
 							fx = leakingFXWindows.get(gd);
 						}
@@ -614,13 +600,13 @@ public class MonsterFX {
 						if (fx != null) {
 							fx.isSameAsGame = isMain;
 							fx.edge = edge;
-							fx.targetBounds = activeForThisMonitor ? new Rectangle(s.x, s.y, s.width, s.height - 1) : null; //-1 to avoid fullscreen
+							fx.targetBounds = activeHere ? new Rectangle(s.x, s.y, s.width, s.height - 1) : null; //-1 to avoid fullscreen
 						}
 					}
 
 					long now = System.currentTimeMillis();
-					final boolean shouldRepaint = (now - lastRepaintMillis >= 33);
-					if (shouldRepaint)
+					boolean repaint = (now - lastRepaintMillis >= 33);
+					if (repaint)
 						lastRepaintMillis = now;
 
 					SwingUtilities.invokeLater(() -> {
@@ -635,7 +621,7 @@ public class MonsterFX {
 									fx.window.setVisible(true);
 								if (!fx.window.isAlwaysOnTop())
 									fx.window.setAlwaysOnTop(true);
-								if (shouldRepaint)
+								if (repaint)
 									fx.window.repaint();
 							}
 							else if (fx.window.isVisible()) {
