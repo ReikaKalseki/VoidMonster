@@ -23,7 +23,7 @@ import net.minecraftforge.common.MinecraftForge;
 import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.DragonOptions;
 import Reika.DragonAPI.ModList;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem;
 import Reika.DragonAPI.Auxiliary.Trackers.DonatorController;
 import Reika.DragonAPI.Auxiliary.Trackers.TickRegistry;
 import Reika.DragonAPI.Base.DragonAPIMod;
@@ -241,7 +241,7 @@ public class VoidMonster extends DragonAPIMod {
 
 	@Override
 	public String getUpdateCheckURL() {
-		return CommandableUpdateChecker.reikaURL;
+		return VersionComparisonSystem.reikaURL;
 	}
 
 	@Override

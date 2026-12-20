@@ -106,17 +106,28 @@ public class MonsterFX {
 	private static double[] cloudAngle = new double[MAX_BRANCHES];
 	private static double[] cloudAngleVel = new double[MAX_BRANCHES];
 
-	static {
-		ByteBuffer large = AppIconManager.generateIcon(ReikaImageLoader.readImage(VoidMonster.class, "flare-icon-0-32.png", null));
-		AppIconManager.registerIcon(VoidMonster.instance, new AppIcon(ICON_ID, 32, large));
-		ByteBuffer[] small = AppIconManager.generateIconFrames(ReikaImageLoader.readImage(VoidMonster.class, "flare-icon-small.png", null), 16);
-		AppIconManager.registerIcon(VoidMonster.instance, new AppIcon(ICON_ID, 16, small));
+	private static boolean leakFXInit = false;
+	private static boolean icoFXInit = false;
 
-		SwingUtilities.invokeLater(() -> {
-			for (GraphicsDevice gd : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
-				createLeakFXWindow(gd);
-			}
-		});
+	static {
+		try {
+			SwingUtilities.invokeLater(() -> {
+				for (GraphicsDevice gd : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+					createLeakFXWindow(gd);
+				}
+			});
+			leakFXInit = true;
+
+			ByteBuffer large = AppIconManager.generateIcon(ReikaImageLoader.readImage(VoidMonster.class, "flare-icon-0-32.png", null));
+			AppIconManager.registerIcon(VoidMonster.instance, new AppIcon(ICON_ID, 32, large));
+			ByteBuffer[] small = AppIconManager.generateIconFrames(ReikaImageLoader.readImage(VoidMonster.class, "flare-icon-small.png", null), 16);
+			AppIconManager.registerIcon(VoidMonster.instance, new AppIcon(ICON_ID, 16, small));
+			icoFXInit = true;
+		}
+		catch (Throwable e) {
+			VoidMonster.logger.logError("Failed to init VM FX class, incompatible lwjgl version? "+e.toString());
+			e.printStackTrace();
+		}
 	}
 
 	private static void createLeakFXWindow(GraphicsDevice gd) {
@@ -496,7 +507,7 @@ public class MonsterFX {
 		if (pass == 1) {
 			float m05 = Math.min(monsterScreenFactor05, 5);
 			long time = System.currentTimeMillis();
-			if (time - lastOSTitleTick >= 67) { // max 15FPS shuffle
+			if (icoFXInit && time - lastOSTitleTick >= 67) { // max 15FPS shuffle
 				lastOSTitleTick = time;
 				final String real = AppIconManager.getDefaultTitle();
 				if (m05 > 0) {
@@ -516,7 +527,7 @@ public class MonsterFX {
 				}
 			}
 
-			if (time - lastOSIconTick >= 50) { // max 20FPS cycle
+			if (icoFXInit && time - lastOSIconTick >= 50) { // max 20FPS cycle
 				lastOSIconTick = time;
 				renderFrame++;
 				boolean icons = m05 >= 3 || ReikaRandomHelper.doWithChance((m05 / 3D));
